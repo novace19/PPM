@@ -67,5 +67,26 @@ public class MainActivity extends Activity {
   public int getItemCount(){return rows.size();}
  }
  private void export(String text){pdfText=text;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/pdf");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,"demo-vypis.pdf");startActivityForResult(i,41);}
- @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request!=41||result!=RESULT_OK||data==null)return;try(PdfDocument pdf=new PdfDocument();OutputStream out=getContentResolver().openOutputStream(data.getData())){Paint paint=new Paint();paint.setTextSize(13);String[] lines=("Školní simulace banky\n"+pdfText).split("\n");int page=0;for(int i=0;i<lines.length;){PdfDocument.Page p=pdf.startPage(new PdfDocument.PageInfo.Builder(595,842,++page).create());int y=40;while(i<lines.length&&y<790){String line=lines[i++];while(line.length()>85){p.getCanvas().drawText(line.substring(0,85),30,y,paint);y+=20;line=line.substring(85);}p.getCanvas().drawText(line,30,y,paint);y+=20;}pdf.finishPage(p);}pdf.writeTo(out);u.toast("PDF uloženo.");}catch(Exception e){u.toast("Nelze uložit PDF.");}}
+ @Override protected void onActivityResult(int request,int result,Intent data){
+  super.onActivityResult(request,result,data);
+  if(request!=41||result!=RESULT_OK||data==null)return;
+  PdfDocument pdf=new PdfDocument();
+  try(OutputStream out=getContentResolver().openOutputStream(data.getData())){
+   Paint paint=new Paint();paint.setTextSize(13);
+   List<String> lines=new ArrayList<>();
+   for(String line:("Školní simulace banky\n"+pdfText).split("\n")) {
+    while(line.length()>75){lines.add(line.substring(0,75));line=line.substring(75);}
+    lines.add(line);
+   }
+   int page=0;
+   for(int i=0;i<lines.size();){
+    PdfDocument.Page p=pdf.startPage(new PdfDocument.PageInfo.Builder(595,842,++page).create());
+    int y=40;
+    while(i<lines.size()&&y<790){p.getCanvas().drawText(lines.get(i++),30,y,paint);y+=20;}
+    pdf.finishPage(p);
+   }
+   pdf.writeTo(out);u.toast("PDF uloženo.");
+  }catch(Exception e){u.toast("Nelze uložit PDF.");}
+  finally{pdf.close();}
+ }
 }
