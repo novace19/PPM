@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'cz.vspj.banka'
+ compileSdk 35
+ defaultConfig { applicationId 'cz.vspj.banka'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+implementation 'androidx.recyclerview:recyclerview:1.3.2'
+implementation 'androidx.cardview:cardview:1.0.0'
+implementation 'androidx.room:room-runtime:2.6.1'
+annotationProcessor 'androidx.room:room-compiler:2.6.1'
+implementation 'com.google.zxing:core:3.5.3'
+}
