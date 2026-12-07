@@ -2,8 +2,6 @@ from pathlib import Path
 import shutil, zipfile
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
-from pptx import Presentation
-from pptx.util import Inches as PI
 
 out=Path("output-pmp")
 out.mkdir(exist_ok=True)
@@ -31,8 +29,6 @@ def doc_for(path, no, name, images, sources):
         r=p.add_run("\n".join(f.read_text(encoding="utf-8").splitlines()[:30]))
         r.font.name="Consolas";r.font.size=Pt(8);r.font.color.rgb=RGBColor(23,61,100)
     d.save(path)
-prs=Presentation()
-slide=prs.slides.add_slide(prs.slide_layouts[0]);slide.shapes.title.text="PMP – semestrální projekt";slide.placeholders[1].text="T04\nAntonín Doležal, Lukáš Neubauer, Vojtěch Nováček"
 for no,src,name in projects:
     dest=work/("ukol-"+no)
     shutil.copytree(src,dest/"AndroidProjekt",ignore=ignored,dirs_exist_ok=True)
@@ -43,9 +39,6 @@ for no,src,name in projects:
         target=shots/("image%02d.png"%i);shutil.copy2(f,target);images.append(target)
     code=sorted(src.glob("**/src/main/java/**/*.java"))
     doc_for(dest/("dokumentace-"+no+".docx"),no,name,images,code)
-    slide=prs.slides.add_slide(prs.slide_layouts[5]);slide.shapes.title.text=name
-    box=slide.shapes.add_textbox(PI(.6),PI(1.25),PI(4.5),PI(4));box.text_frame.text=desc[no]
-    for i,im in enumerate(images[:2]):slide.shapes.add_picture(str(im),PI(5.2+i*2),PI(1.3),height=PI(4.7))
     if no in {"03","04"}:
         individual=out/("T04_ukol-#"+no)
         shutil.copytree(dest,individual,dirs_exist_ok=True)
@@ -55,5 +48,5 @@ for no,src,name in projects:
     apk_dir=full/"APK";apk_dir.mkdir(exist_ok=True)
     for apk in src.glob("**/build/outputs/apk/debug/*.apk"):shutil.copy2(apk,apk_dir/(apk.parent.parent.parent.parent.name+"-"+apk.name))
     archive(full,out/(full.name+".zip"))
-prs.save(work/"prezentace-T04.pptx")
+shutil.copy2(Path("PMP-T04/prezentace-T04.pptx"),work/"prezentace-T04.pptx")
 archive(work,out/"projekt-PMP -T04.zip")
